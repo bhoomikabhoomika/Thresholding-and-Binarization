@@ -1,0 +1,4 @@
+[console_scripts]
+document-threshold = document_thresholding.cli:main
+document-threshold-ui = document_thresholding.web_server:main
+validate-binarization = document_thresholding.validation:main

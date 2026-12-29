@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/document_thresholding/__init__.py
+src/document_thresholding/cli.py
+src/document_thresholding/core.py
+src/document_thresholding/validation.py
+src/document_thresholding/web_server.py
+src/document_thresholding.egg-info/PKG-INFO
+src/document_thresholding.egg-info/SOURCES.txt
+src/document_thresholding.egg-info/dependency_links.txt
+src/document_thresholding.egg-info/entry_points.txt
+src/document_thresholding.egg-info/requires.txt
+src/document_thresholding.egg-info/top_level.txt
+src/document_thresholding/static/index.html
+tests/test_core.py

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threshold Lab</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+    :root { color-scheme: light; --ink:#202a27; --muted:#707b75; --paper:#f5f4ed; --line:#d9ddd5; --green:#245c4b; --orange:#d36a43; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'DM Sans',sans-serif; }
+    .shell { display:grid; grid-template-columns:268px minmax(0,1fr); min-height:100vh; }
+    aside { padding:30px 24px; background:#e9ece4; border-right:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:11px; margin-bottom:42px; font-size:14px; font-weight:700; }
+    .brand-mark { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--green); color:var(--green); font:500 19px 'DM Mono',monospace; }
+    .eyebrow { color:var(--green); font:500 10px 'DM Mono',monospace; letter-spacing:1.3px; text-transform:uppercase; }
+    h2 { margin:8px 0 22px; font:600 23px 'Newsreader',Georgia,serif; }
+    label, .field-label { display:block; margin-bottom:9px; font-size:12px; font-weight:600; }
+    .drop { display:grid; place-items:center; min-height:132px; padding:16px; border:1px dashed #9ca99e; background:rgba(255,255,255,.48); text-align:center; cursor:pointer; transition:background .18s,border .18s; }
+    .drop:hover, .drop.dragging { border-color:var(--green); background:#fff; }
+    .drop-mark { margin-bottom:8px; color:var(--green); font:400 22px 'DM Mono',monospace; }
+    .drop strong { display:block; font-size:12px; }
+    .drop small { display:block; margin-top:5px; color:var(--muted); font-size:11px; }
+    input[type=file] { display:none; }
+    .rule { height:1px; margin:24px 0; background:var(--line); }
+    .segmented { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:#dfe4dc; }
+    .segmented button { min-height:36px; border:0; background:transparent; color:#637068; font:600 12px 'DM Sans',sans-serif; cursor:pointer; }
+    .segmented button.active { background:var(--white); color:var(--green); box-shadow:0 1px 3px #22352a18; }
+    .slider-row { display:flex; justify-content:space-between; margin:20px 0 8px; font-size:12px; font-weight:600; }
+    output { color:var(--green); font:500 12px 'DM Mono',monospace; }
+    input[type=range] { width:100%; accent-color:var(--green); }
+    .sidebar-note { margin-top:30px; color:var(--muted); font-size:11px; line-height:1.6; }
+    main { min-width:0; padding:36px clamp(22px,4vw,62px) 48px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .status { display:flex; align-items:center; gap:8px; color:var(--muted); font:400 10px 'DM Mono',monospace; text-transform:uppercase; }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:#4d9b6d; }
+    h1 { margin:14px 0 4px; font:500 clamp(36px,4vw,52px)/1.02 'Newsreader',Georgia,serif; }
+    .subtitle { color:var(--muted); font-size:13px; }
+    .metrics { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:10px; margin:30px 0 27px; }
+    .metric { min-width:0; padding:12px 15px; border-left:3px solid var(--green); background:#e8eee8; }
+    .metric span { display:block; margin-bottom:5px; color:var(--muted); font:500 9px 'DM Mono',monospace; letter-spacing:.6px; text-transform:uppercase; }
+    .metric strong { display:block; overflow:hidden; color:var(--ink); font-size:17px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+    .comparison { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; min-height:37px; border-top:1px solid var(--line); color:var(--ink); font:500 10px 'DM Mono',monospace; text-transform:uppercase; }
+    .panel-head span:last-child { color:var(--muted); font-size:9px; }
+    .image-frame { display:grid; place-items:center; min-height:300px; max-height:58vh; overflow:hidden; padding:12px; border:1px solid var(--line); background:#fff; }
+    .image-frame img { display:block; width:100%; max-height:54vh; object-fit:contain; }
+    .empty { color:#a0aaa2; font:400 12px 'DM Mono',monospace; }
+    .actions { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:18px; }
+    .dimensions { color:var(--muted); font:400 10px 'DM Mono',monospace; }
+    .download { display:inline-flex; align-items:center; gap:9px; min-height:40px; padding:0 16px; border:1px solid var(--green); background:var(--green); color:white; font:600 12px 'DM Sans',sans-serif; text-decoration:none; transition:background .15s; }
+    .download:hover { background:#173f33; }
+    .download[aria-disabled=true] { pointer-events:none; opacity:.42; }
+    .message { min-height:19px; margin-top:10px; color:var(--orange); font-size:12px; }
+    .loading { opacity:.5; pointer-events:none; }
+    @media(max-width:850px) { .shell { grid-template-columns:220px minmax(0,1fr); } aside { padding:25px 18px; } main { padding:28px 22px 40px; } .comparison { gap:13px; } .image-frame { min-height:230px; } }
+    @media(max-width:620px) { .shell { display:block; } aside { padding:18px 20px; border-right:0; border-bottom:1px solid var(--line); } .brand { margin-bottom:20px; } h2 { margin-bottom:14px; } .drop { min-height:90px; } .rule { margin:15px 0; } .sidebar-note { display:none; } main { padding:25px 18px 36px; } .metrics { grid-template-columns:1fr 1fr; margin:22px 0; } .metric:first-child { grid-column:1/-1; } .comparison { grid-template-columns:1fr; gap:19px; } .image-frame { min-height:210px; max-height:46vh; } .image-frame img { max-height:42vh; } .actions { align-items:flex-start; flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">T</div><span>THRESHOLD LAB</span></div>
+      <div class="eyebrow">Document tools / 01</div>
+      <h2>Source scan</h2>
+      <label class="drop" id="drop-zone" for="file-input">
+        <span><span class="drop-mark">+</span><strong id="upload-label">Choose an image</strong><small>PNG, JPG, TIFF, BMP · up to 20 MB</small></span>
+      </label>
+      <input id="file-input" type="file" accept="image/png,image/jpeg,image/tiff,image/bmp">
+      <div class="rule"></div>
+      <span class="field-label">Threshold method</span>
+      <div class="segmented" role="group" aria-label="Threshold method">
+        <button type="button" data-method="otsu" class="active" aria-pressed="true">Otsu</button>
+        <button type="button" data-method="fixed" aria-pressed="false">Fixed</button>
+      </div>
+      <div id="slider-wrap" hidden>
+        <div class="slider-row"><label for="threshold">Threshold</label><output id="threshold-value">127</output></div>
+        <input id="threshold" type="range" min="0" max="255" value="127">
+      </div>
+      <p class="sidebar-note">Source images are processed locally by this app. The original file is not stored.</p>
+    </aside>
+    <main id="workspace">
+      <div class="topline"><div class="eyebrow">Image processing / Thresholding</div><div class="status"><i class="status-dot"></i> Local session</div></div>
+      <h1>Scan threshold lab</h1>
+      <div class="subtitle">Document foreground separation</div>
+      <section class="metrics" aria-label="Image metrics">
+        <div class="metric"><span>Source</span><strong id="source-name">Sample document</strong></div>
+        <div class="metric"><span>Threshold used</span><strong id="used-threshold">35</strong></div>
+        <div class="metric"><span>Dark pixels</span><strong id="dark-percent">—</strong></div>
+      </section>
+      <section class="comparison" aria-label="Image comparison">
+        <div><div class="panel-head"><span>01 / Grayscale source</span><span>INPUT</span></div><div class="image-frame"><img id="source-preview" alt="Grayscale source scan"></div></div>
+        <div><div class="panel-head"><span>02 / Binary output</span><span id="result-method">OTSU</span></div><div class="image-frame" id="result-frame"><img id="result-preview" alt="Binarized output"><span class="empty" id="empty-result" hidden>Processing image…</span></div></div>
+      </section>
+      <div class="actions"><span class="dimensions" id="dimensions">980 × 720 PX</span><a class="download" id="download" href="#" aria-disabled="true" download="sample_otsu.png"><span aria-hidden="true">↓</span> Download binary PNG</a></div>
+      <div class="message" id="message" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+  <script>
+    const fileInput = document.querySelector('#file-input');
+    const dropZone = document.querySelector('#drop-zone');
+    const sourcePreview = document.querySelector('#source-preview');
+    const resultPreview = document.querySelector('#result-preview');
+    const downloadLink = document.querySelector('#download');
+    const sliderWrap = document.querySelector('#slider-wrap');
+    const slider = document.querySelector('#threshold');
+    const methodButtons = [...document.querySelectorAll('[data-method]')];
+    let activeMethod = 'otsu';
+    let grayscaleBlob;
+    let sourceName = 'sample';
+    let updateTimer;
+
+    function makeSample() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 980; canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f6f6f6'; ctx.fillRect(0, 0, 980, 720);
+      ctx.strokeStyle = '#dedede'; ctx.lineWidth = 2; ctx.strokeRect(64, 56, 852, 608);
+      const bars = [[96,92,306,18,45],[96,146,788,7,82],[96,172,730,7,82],[96,198,770,7,82],[96,238,788,7,82],[96,264,646,7,82],[96,320,410,6,130],[96,348,788,6,130],[96,376,722,6,130],[440,432,444,8,130],[440,462,378,7,130],[440,492,416,7,130],[440,522,336,7,130],[96,594,218,9,52]];
+      for (const [x,y,w,h,tone] of bars) { ctx.fillStyle = `rgb(${tone},${tone},${tone})`; ctx.fillRect(x,y,w,h); }
+      ctx.fillStyle = '#c4c4c4'; ctx.fillRect(96,430,286,126);
+      ctx.strokeStyle = '#5f5f5f'; ctx.lineWidth = 3; ctx.strokeRect(96,430,286,126);
+      ctx.beginPath(); ctx.arc(239,493,38,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(208,518); ctx.lineTo(270,468); ctx.stroke();
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    async function toGrayscale(fileBlob) {
+      const bitmap = await createImageBitmap(fileBlob);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const gray = Math.round(pixels.data[i] * .299 + pixels.data[i + 1] * .587 + pixels.data[i + 2] * .114);
+        pixels.data[i] = gray; pixels.data[i + 1] = gray; pixels.data[i + 2] = gray;
+      }
+      ctx.putImageData(pixels, 0, 0);
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    async function processImage() {
+      if (!grayscaleBlob) return;
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(async () => {
+        document.querySelector('#workspace').classList.add('loading');
+        document.querySelector('#message').textContent = '';
+        try {
+          const query = new URLSearchParams({ method: activeMethod, threshold: slider.value });
+          const response = await fetch(`/api/binarize?${query}`, { method: 'POST', body: grayscaleBlob, headers: { 'Content-Type': 'image/png' } });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Unable to process this image.');
+          const resultUrl = `data:image/png;base64,${data.image}`;
+          resultPreview.src = resultUrl;
+          downloadLink.href = resultUrl;
+          downloadLink.download = `${sourceName}_${activeMethod}.png`;
+          downloadLink.setAttribute('aria-disabled', 'false');
+          document.querySelector('#used-threshold').textContent = Number(data.threshold).toFixed(0);
+          document.querySelector('#dark-percent').textContent = `${data.dark_percent.toFixed(1)}%`;
+          document.querySelector('#dimensions').textContent = `${data.width} × ${data.height} PX`;
+          document.querySelector('#result-method').textContent = activeMethod.toUpperCase();
+        } catch (error) {
+          document.querySelector('#message').textContent = error.message;
+        } finally {
+          document.querySelector('#workspace').classList.remove('loading');
+        }
+      }, 120);
+    }
+
+    async function loadImage(blob, name) {
+      if (blob.size > 20 * 1024 * 1024) { document.querySelector('#message').textContent = 'Choose an image under 20 MB.'; return; }
+      try {
+        grayscaleBlob = await toGrayscale(blob);
+        sourceName = name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]/gi, '_') || 'scan';
+        sourcePreview.src = URL.createObjectURL(grayscaleBlob);
+        document.querySelector('#source-name').textContent = name;
+        document.querySelector('#upload-label').textContent = name;
+        processImage();
+      } catch {
+        document.querySelector('#message').textContent = 'This image could not be decoded. Try PNG, JPEG, TIFF, or BMP.';
+      }
+    }
+
+    fileInput.addEventListener('change', () => { const file = fileInput.files[0]; if (file) loadImage(file, file.name); });
+    for (const button of methodButtons) button.addEventListener('click', () => {
+      activeMethod = button.dataset.method;
+      for (const item of methodButtons) { const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected)); }
+      sliderWrap.hidden = activeMethod !== 'fixed';
+      processImage();
+    });
+    slider.addEventListener('input', () => { document.querySelector('#threshold-value').value = slider.value; processImage(); });
+    for (const eventName of ['dragenter','dragover']) dropZone.addEventListener(eventName, event => { event.preventDefault(); dropZone.classList.add('dragging'); });
+    for (const eventName of ['dragleave','drop']) dropZone.addEventListener(eventName, event => { event.preventDefault(); dropZone.classList.remove('dragging'); });
+    dropZone.addEventListener('drop', event => { const file = event.dataTransfer.files[0]; if (file) loadImage(file, file.name); });
+    makeSample().then(blob => loadImage(blob, 'Sample document'));
+  </script>
+</body>
+</html>
